@@ -1,0 +1,23 @@
+# Protected or licensed record-level exports.
+/data/databases/
+/data/vosviewer/
+*.RData
+*.rds
+*.xlsx
+
+# Quarto build output and local caches; GitHub Actions regenerates these.
+/site_outputs/
+/_site/
+/_freeze/
+/.quarto/
+/site_libs/
+**/*.quarto_ipynb
+
+# Temporary local analysis artifacts.
+/outputs/logs/
+.Rhistory
+.Rproj.user/
+*.aux
+*.log
+*.out
+*.toc

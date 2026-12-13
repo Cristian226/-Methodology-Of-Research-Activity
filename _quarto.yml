@@ -1,0 +1,37 @@
+project:
+  type: website
+  output-dir: site_outputs
+  render:
+    - index.qmd
+    - site/methods.qmd
+    - site/results.qmd
+    - site/reproduction.qmd
+  execute-dir: project
+  resources:
+    - reports/*.tex
+
+website:
+  title: "Learned Evaluation in Chess Engines"
+  description: "Reproducible Bibliometrix investigation and source-discovery study."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Overview
+      - href: site/methods.qmd
+        text: Methods
+      - href: site/results.qmd
+        text: Results
+      - href: site/reproduction.qmd
+        text: Reproduction
+  page-footer:
+    left: "Exploratory bibliometric study; candidate records are not screened studies."
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    code-copy: true
+
+execute:
+  freeze: auto

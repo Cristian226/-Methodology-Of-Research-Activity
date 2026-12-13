@@ -1,0 +1,48 @@
+---
+title: "Learned Evaluation in Chess Engines"
+subtitle: "A reproducible Bibliometrix data-quality and source-discovery investigation"
+---
+
+## Purpose
+
+This site documents an exploratory bibliometric analysis of research related
+to learned position evaluation in chess engines. It describes the data,
+reproducible analysis workflow, metadata limitations, and leads for later
+title/abstract and full-text screening.
+
+Bibliometric prominence does **not** establish relevance, research quality,
+or eligibility. The 2,310 records in the merged object remain a candidate
+corpus; no completed systematic-review screening is claimed.
+
+## Current analysis window
+
+The analysis focuses on **2016--2025**. Of 2,310 records in the merged
+Bibliometrix object, 1,888 fall in that window. The other 422 are outside the
+window (420 earlier records and two dated 2026).
+
+| Indicator | Current result |
+|---|---:|
+| Records in merged object | 2,310 |
+| Records in 2016--2025 window | 1,888 |
+| Records with author keywords (`DE`) | 461 (24.4%) |
+| Records with combined keywords | 1,804 (95.6%) |
+| Records with abstracts | 1,694 (89.7%) |
+| Records with affiliations | 921 (48.8%) |
+| Records with cited references | 1,142 (60.5%) |
+
+The combined keyword field improves exploratory coverage but mixes
+author-supplied terms with database/OpenAlex terms. It must not be presented
+as an author-keyword field.
+
+## Main findings
+
+- Annual records rise from 58 in 2016 to 328 in 2025. This describes this
+  combined candidate corpus, not the complete output of the research field.
+- Among records with author keywords, reinforcement learning, deep learning,
+  machine learning, artificial intelligence, and chess are frequent themes.
+- The author-keyword map is based on only 461 records. Broader metadata
+  coverage does not remove source-specific keyword biases.
+- Citation values show anomalies and should not be used alone to rank papers.
+
+See [Methods](site/methods.qmd), [Results](site/results.qmd), and
+[Reproduction](site/reproduction.qmd) for the documented process and limitations.

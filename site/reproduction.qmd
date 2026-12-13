@@ -1,0 +1,119 @@
+---
+title: "Reproduction and supplementary materials"
+---
+
+## Data access and licensing
+
+The R script requires the authorized merged Bibliometrix object at
+`data/databases/filteredForBibliometrix/mergedBibliometrixExport.RData`. Source
+exports and record-level metadata are excluded from this repository because
+they originate from protected or licensed services. Obtain and use those
+files under the original database terms. The public site contains aggregate
+results only; it does not redistribute the source records.
+
+The project does not claim that a public reader can recreate the corpus
+without authorized database access. It does provide the query, filters,
+analysis script, settings, and reference counts that can be substantiated
+from the working files.
+
+## Tested environment
+
+The analysis was run with:
+
+| Component | Tested version |
+|---|---|
+| R | 4.6.2 |
+| bibliometrix | 5.5.0 |
+| ggplot2 | 4.0.4 |
+| igraph | 2.3.4 |
+| plotly | 4.12.1 |
+
+The script uses base R plus these packages. Quarto is needed only to render
+this website. The website source uses Quarto's knitr engine and `knitr` for
+tables. These versions record the environment used for this run; package
+versions may affect visual layout or output details.
+
+## Run the analysis
+
+1. Install R and the listed R packages:
+
+   ```r
+   install.packages(c("bibliometrix", "ggplot2", "igraph", "plotly", "knitr"))
+   ```
+
+2. Obtain the authorized merged Bibliometrix input and place it at:
+
+   ```text
+   data/databases/filteredForBibliometrix/mergedBibliometrixExport.RData
+   ```
+
+   The file must contain the merged object named `M`, and the retained
+   `DB_Original` and `CR_raw` columns used by the pipeline.
+
+3. From the project root, run:
+
+   ```powershell
+   Rscript .\analysis\bibliometrix_quality_analysis.R
+   ```
+
+   The script also resolves its project root from its own file path, so it
+   can be invoked from another working directory.
+
+4. Check the outputs:
+
+   - `data/databases/filteredForBibliometrix/analysisReady_2016_2025.RData`:
+     analysis copy with restored source/reference fields, `KW_COMBINED`, and
+     `KW_PROVENANCE`.
+   - `outputs/tables/`: aggregate CSV tables and `session_info.txt`.
+   - `outputs/figures/`: PDF figures for LaTeX and PNG figures for the website.
+
+5. Render the website after installing Quarto:
+
+   ```powershell
+   quarto preview
+   ```
+
+   This starts a local preview that refreshes as you edit the pages. To create
+   the static site for deployment, run:
+
+   ```powershell
+   quarto render
+   ```
+
+   The generated site is written to `site_outputs/`. To publish from a configured
+   GitHub repository, push the project to its `main` branch and set GitHub
+   Pages to use **GitHub Actions**. The included
+   `.github/workflows/publish-site.yml` renders and deploys the site on each
+   push.
+
+## Quarto build folders
+
+The configured output directory, `site_outputs/`, contains the finished
+website and is the only Quarto folder uploaded by GitHub Pages.
+
+- `_freeze/` stores cached results for executable chunks because this project
+  uses `execute: freeze: auto`. Quarto can reuse these results on later
+  renders. The rendered page already contains the displayed tables; the
+  freeze cache is not needed by website visitors.
+- `.quarto/` stores local project indexes and build/cache metadata. It is
+  used by Quarto while rendering and is not site content.
+
+These folders are intentionally excluded from the deployed site and Git.
+GitHub Actions checks out the source and renders the HTML afresh; it does not
+need your local caches. If a folder is deleted, Quarto recreates it as needed.
+
+## Public-repository safety check
+
+Before committing or publishing, verify that protected source files are
+ignored and untracked. The `.gitignore` excludes `data/databases/` and `data/vosviewer/`,
+RData, and spreadsheet files. Do not force-add those paths. Review `git
+status --short --ignored` before pushing; publish only scripts,
+documentation, and approved aggregate figures/tables.
+
+## Reproducibility and screening
+
+The merged output cannot currently provide an audited duplicate count or
+completed PRISMA flow. Record source hit counts from each database's saved
+search history, then document DOI/title-level duplicate decisions and
+title/abstract/full-text screening in a separate screening log. Do not infer
+those counts from the difference between imported rows and merged records.

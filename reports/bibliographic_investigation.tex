@@ -1,0 +1,596 @@
+\documentclass[conference,compsoc]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\title{From Alpha-Beta Search to Neural Evaluation: Bibliographic Investigation of Modern Chess Engines}
+
+\author{\IEEEauthorblockN{Petruț Cristian Cătălin}
+\IEEEauthorblockA{Faculty of Mathematics and Computer Science\\
+West University of Timișoara\\
+Timișoara, Romania}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper documents an initial bibliographic investigation of modern chess
+engines, with emphasis on the transition from handcrafted evaluation functions
+to learned position evaluation. The investigation examines how neural
+networks, reinforcement learning, self-play, AlphaZero, Stockfish, and NNUE
+are combined with classical search or Monte Carlo Tree Search. A reproducible
+search strategy, keyword matrix, database mapping, screening procedure, and
+quantitative analysis are presented. The current merged Bibliometrix object
+contains 2,310 records from OpenAlex, IEEE Xplore, ScienceDirect, and Web of
+Science; 1,888 records fall in the 2016--2025 evidence window. The results
+remain exploratory rather than a completed systematic review because
+record-level screening and full-text assessment are still pending.
+\end{abstract}
+
+\begin{IEEEkeywords}
+bibliographic investigation, chess engines, alpha-beta search, neural
+evaluation, AlphaZero, Stockfish, NNUE, systematic review
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Chess engines combine a search procedure with a position-evaluation method.
+Classical programs use minimax or alpha-beta search with handcrafted
+evaluation, while newer systems use supervised neural evaluation,
+policy-value networks, reinforcement learning, or efficiently updatable
+neural networks (NNUE). This investigation maps that transition and identifies
+trade-offs between playing strength, computational efficiency, training data,
+and interpretability.
+
+The work is an initial bibliographic investigation and idea draft. It does not
+evaluate the author's chess engine and does not claim that the current
+candidate corpus is a completed systematic review. The thesis implementation is used
+only as motivation for the research vocabulary.
+
+\subsection{Objectives}
+The central research question is: how can learned position evaluation be
+combined with chess search while preserving strength, efficiency, and
+reproducibility? The supporting questions are:
+\begin{enumerate}
+\item Which evaluation methods are used in modern chess engines?
+\item Which search strategies are combined with learned evaluators?
+\item Which authors and documents are most influential?
+\item Which board representations, training signals, and datasets are reported?
+\item Which metrics are used for playing strength, prediction quality, and
+computational efficiency?
+\item How have these research directions changed from 2016 through 2025?
+\end{enumerate}
+
+\subsection{Boundaries}
+\begin{table}[!t]
+\caption{Scope and eligibility boundaries}
+\label{tab:boundaries}
+\centering
+\footnotesize
+\begin{tabular}{p{0.35\columnwidth} p{0.55\columnwidth}}
+\hline
+Boundary & Decision\\
+\hline
+Evidence window & 2016--2025; 2026 is excluded as the current year\\
+Background & Older landmark work may explain minimax, alpha-beta, or computer-chess history\\
+Language & English\\
+Document types & Journal articles, peer-reviewed conference papers, academic book chapters\\
+Main topic & Chess engines, learned evaluation, search, board representation, engine evaluation\\
+Close-reading set & At most 50 records after screening\\
+\hline
+\end{tabular}
+\end{table}
+
+The investigation excludes physical-board recognition, robotics, chess
+pedagogy without an engine method, datasets, theses, dissertations, patents,
+and unrelated uses of the word ``chess.'' Papers about other games are
+eligible only when their chess method or result is explicitly analysed.
+
+\section{Search Strategy Refinement}
+
+\subsection{Controlled vocabularies}
+The vocabulary was checked against the relevant areas of the ACM Computing
+Classification System and the IEEE Taxonomy/Thesaurus: artificial
+intelligence, machine learning, neural networks, search methodologies,
+planning, optimization, computer games, and game-playing systems. These
+taxonomies provide the general concepts. Chess-specific terms such as NNUE,
+Stockfish, AlphaZero, and position evaluation are retained because they are
+necessary to retrieve the domain literature.
+
+\subsection{Keyword matrix}
+\begin{table}[!t]
+\caption{Keyword matrix}
+\label{tab:keyword-matrix}
+\centering
+\footnotesize
+\begin{tabular}{p{0.19\columnwidth} p{0.20\columnwidth} p{0.21\columnwidth} p{0.20\columnwidth}}
+\hline
+Domain & Learning & Search and evaluation & Outcomes\\
+\hline
+chess & neural network & alpha-beta & playing strength\\
+computer chess & deep learning & minimax & Elo\\
+chess engine & machine learning & MCTS & centipawn loss\\
+Stockfish & reinforcement learning & Monte Carlo Tree Search & prediction error\\
+AlphaZero & self-play & game-tree search & nodes per second\\
+Leela Chess Zero & value network & evaluation function & inference latency\\
+NNUE & learned evaluation & pruning & training cost\\
+\hline
+\end{tabular}
+\end{table}
+
+Terms in one column are joined with \texttt{OR}; conceptual columns are joined
+with \texttt{AND}. Filters are applied separately and are not hidden in the
+query.
+
+\section{Databases and Queries}
+
+\subsection{Database selection}
+\begin{table}[!t]
+\caption{Databases and their roles}
+\label{tab:databases}
+\centering
+\footnotesize
+\begin{tabular}{p{0.31\columnwidth} p{0.59\columnwidth}}
+\hline
+Database/tool & Purpose\\
+\hline
+ScienceDirect & Publisher search and full-text access\\
+Web of Science & Independent indexed search and cited-reference checking\\
+IEEE Xplore & Engineering and computer-science conference literature\\
+ACM Digital Library & Computing and artificial-intelligence literature\\
+OpenAlex & Reproducible open metadata and DOI matching\\
+Semantic Scholar & Related-paper discovery and citation graph exploration\\
+DBLP & Computer-science proceedings metadata\\
+Google Scholar & Discovery and citation chaining only\\
+\hline
+\end{tabular}
+\end{table}
+
+ScienceDirect and Web of Science are preferred for the final controlled export.
+OpenAlex, IEEE Xplore, ScienceDirect, and Web of Science supplied the current
+source objects. Subscription databases were not scraped.
+
+\subsection{Exact query used for the latest datasets}
+The latest dataset exports were collected with the following two-block Boolean
+query:
+
+\begin{quote}
+\small
+(chess OR ``computer chess'' OR ``chess engine'')\\
+AND\\
+(``neural network'' OR ``deep learning'' OR ``machine learning'' OR NNUE OR
+AlphaZero OR Stockfish)
+\end{quote}
+
+This exact query is distinguished from the broader conceptual keyword matrix.
+The matrix guided interpretation and screening; it was not silently
+substituted for the retrieval query.
+
+English-language and Computer Science subject/theme filters were applied at
+each source website before downloading. The saved files do not preserve the
+exact source-specific query fields or search-history counts; these are
+identified in the supplementary search log for verification. The
+2016--2025 period is the analysis window, while document type and direct
+topic relevance remain to be checked during screening.
+
+\section{Searches and Screening}
+
+\subsection{Search log}
+\begin{table}[!t]
+\caption{Records in the current Bibliometrix source objects}
+\label{tab:search-log}
+\centering
+\footnotesize
+\begin{tabular}{p{0.38\columnwidth}r}
+\hline
+Source object & Imported records\\
+\hline
+OpenAlex & 770\\
+IEEE Xplore & 377\\
+ScienceDirect & 988\\
+Web of Science & 435\\
+\hline
+\end{tabular}
+\end{table}
+
+The current source objects contain 2,570 imported rows in total; the merged
+Bibliometrix object contains 2,310 records. Their record-level duplicate
+decisions have not been independently audited, so the difference is not
+reported as a verified duplicate count. The merged object contains 1,888
+records from 2016--2025, 420 earlier records, and two records dated 2026.
+
+\subsection{Eligibility and screening}
+The 2,310 merged records form a candidate corpus, not a completed
+included-study corpus. The 2016--2025 subset contains 1,888 records before
+document-type, title/abstract, and full-text screening. English-language
+filters were applied at each source website.
+Records outside the main evidence window are not part of the primary analysis.
+
+The screening procedure is:
+\begin{enumerate}
+\item export title, authors, year, venue, DOI, abstract, and database identifier;
+\item merge by DOI, or by normalized title, first author, and year when DOI is absent;
+\item screen titles and abstracts against the eligibility criteria;
+\item retrieve full text for potentially eligible records;
+\item record an exclusion reason for every full-text exclusion;
+\item rank included papers by relevance, methodological detail, and influence.
+\end{enumerate}
+
+No current record-level screening file or final close-reading shortlist is
+claimed in this investigation. A shortlist of at most 50 records should be
+selected from the current merged object after title/abstract screening.
+
+\begin{table}[!t]
+\caption{Screening-flow accounting}
+\label{tab:screening-flow}
+\centering
+\footnotesize
+\begin{tabular}{p{0.54\columnwidth}r}
+\hline
+Stage & Count\\
+\hline
+Rows in source-specific objects & 2,570\\
+Records in merged object & 2,310\\
+Records in 2016--2025 & 1,888\\
+Records before 2016 & 420\\
+Records dated 2026 & 2\\
+Title/abstract exclusions & Not yet determined\\
+Full texts assessed & Not yet determined\\
+Studies included & Not yet determined\\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Cleaning and Data Preparation}
+
+The analysis copy restores source provenance and cited references from the
+retained raw fields, filters the primary analysis to 2016--2025, and applies a
+small author-keyword thesaurus. The raw merged object is preserved. Duplicate
+handling has not been independently audited. Further cleaning is needed for
+author names, keywords, institutions, and countries before rankings or
+collaboration networks are interpreted.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 7mm,
+  box/.style={draw, rounded corners, align=center, minimum width=27mm,
+    minimum height=10mm, font=\scriptsize},
+  arrow/.style={-{Latex[length=1.8mm]}, thick}
+]
+\node[box, fill=blue!7] (query) {Define questions\\and keyword matrix};
+\node[box, fill=blue!7, right=of query] (search) {Search indexed and\\open databases};
+\node[box, fill=orange!10, right=of search] (merge) {Export, normalize,\\deduplicate};
+\node[box, fill=orange!10, below=of merge] (screen) {Title/abstract\\and full-text screening};
+\node[box, fill=green!8, left=of screen] (extract) {Extract study\\features and outcomes};
+\node[box, fill=green!8, left=of extract] (synth) {Quantitative and\\qualitative synthesis};
+\node[box, fill=gray!12, below=of synth] (review) {Select sources for\\the next investigation};
+\draw[arrow] (query) -- (search);
+\draw[arrow] (search) -- (merge);
+\draw[arrow] (merge) -- (screen);
+\draw[arrow] (screen) -- (extract);
+\draw[arrow] (extract) -- (synth);
+\draw[arrow] (synth) -- (review);
+\end{tikzpicture}
+\caption{Reproducible investigation workflow. The current document covers
+searching, candidate-pool cleaning, and initial synthesis; record-level
+screening and final source selection remain to be completed.}
+\label{fig:workflow}
+\end{figure*}
+
+\section{Quantitative Analysis}
+
+\subsection{Corpus-level indicators}
+\begin{table}[!t]
+\caption{Quantitative indicators}
+\label{tab:metrics}
+\centering
+\footnotesize
+\begin{tabular}{p{0.48\columnwidth}r r}
+\hline
+Metric & Full corpus & 2016--2025\\
+\hline
+Records & 2,310 & 1,888\\
+Total citations & 115,750 & 52,054\\
+Mean citations per record & 50.11 & 27.57\\
+h-index & 62 & 52\\
+i10-index & 280 & 212\\
+Records with DOI & 2,042 & 1,690\\
+Records with abstracts & 2,018 & 1,694\\
+\hline
+\end{tabular}
+\end{table}
+
+The h-index is the largest $h$ for which at least $h$ records have $h$
+citations. The i10-index counts records with at least ten citations. Citation
+counts are highly skewed and contain field-mapping anomalies; they are
+descriptive indicators, not a measure of study quality or a journal impact
+factor.
+
+\subsection{Year distribution}
+\begin{table}[!t]
+\caption{Records in the main evidence window}
+\label{tab:years}
+\centering
+\footnotesize
+\begin{tabular}{rrrrrrrrrrr}
+\hline
+Year & 2016 & 2017 & 2018 & 2019 & 2020 & 2021 & 2022 & 2023 & 2024 & 2025\\
+\hline
+Records & 58 & 63 & 127 & 154 & 195 & 200 & 229 & 246 & 288 & 328\\
+\hline
+\end{tabular}
+\end{table}
+
+The increase after 2018 may reflect growing interest, database coverage, and
+indexing growth. It should not be treated as a causal trend until screening and
+cross-database coverage are complete.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=0.06cm,y=0.012cm]
+\draw[->] (0,0) -- (95,0) node[right,font=\scriptsize] {Records};
+\draw[->] (0,0) -- (0,330);
+\foreach \x/\y in {5/58,15/63,25/127,35/154,45/195,55/200,65/229,75/246,85/288,95/328}{
+  \fill[blue!55] (\x-2,0) rectangle (\x+2,\y);
+}
+\foreach \y in {100,200,300}{
+  \draw[gray!35] (0,\y) -- (95,\y);
+  \node[left,font=\scriptsize] at (0,\y) {\y};
+}
+\foreach \x/\year in {5/2016,15/2017,25/2018,35/2019,45/2020,55/2021,65/2022,75/2023,85/2024,95/2025}{
+  \node[below,font=\tiny,rotate=45,anchor=east] at (\x,0) {\year};
+}
+\end{tikzpicture}
+\caption{Publication counts for the 2016--2025 evidence window.}
+\label{fig:year-trend}
+\end{figure}
+
+\subsection{Keywords and clusters}
+After keyword case normalization and thesaurus mapping, the most frequent
+author keywords in the 2016--2025 subset are reinforcement learning (70),
+deep learning (64), machine learning (60), artificial intelligence (59),
+chess (54), and neural networks (45). The Bibliometrix co-occurrence network
+connects machine learning with artificial intelligence (16), reinforcement
+learning with artificial intelligence (13), and machine learning with chess
+(13). These results use only records with author keywords and are therefore
+partial; detailed conceptual and thematic results are reported in the
+companion quality-analysis report.
+
+\subsection{Qualitative synthesis and source prioritization}
+The candidate pool is suitable for a four-part synthesis rather than for
+ranking papers by citation count alone. The important dimensions are the
+position representation, the source of learning signal, the search algorithm,
+and the evaluation protocol. These dimensions expose the mechanisms behind
+reported differences in playing strength and efficiency.
+
+\begin{table}[!t]
+\caption{Qualitative synthesis matrix}
+\label{tab:synthesis-matrix}
+\centering
+\footnotesize
+\begin{tabular}{p{0.19\columnwidth} p{0.27\columnwidth} p{0.43\columnwidth}}
+\hline
+Source family & Representative mechanisms & Information needed for comparison\\
+\hline
+Classical search & Handcrafted features, alpha-beta, move ordering & Search depth/time, hardware, feature set, baselines\\
+Supervised evaluation & Scalar labels, MLP/CNN/RBF models & Dataset, label source, board encoding, training cost\\
+Policy-value self-play & Policy/value networks, MCTS or learned planning & Rules, data generation, replay, opponent, time budget\\
+NNUE and efficient models & Sparse features, incremental updates & Implementation details, nodes/second, Elo gain, memory\\
+Interpretability & Linear probes, concept and behaviour analysis & Concept discovery method, expert validation, transferability\\
+\hline
+\end{tabular}
+\end{table}
+
+The synthesis therefore distinguishes five source families. Classical work
+provides the search baseline and terminology. Supervised neural-evaluation
+papers are closest to an accessible implementation because they can train
+from engine-labelled positions. Policy-value and MCTS papers explain
+self-play and learned planning but often require substantially more
+compute. NNUE literature connects model efficiency to deep alpha-beta search.
+Interpretability work asks whether a capable network contains structured
+chess knowledge, rather than whether it wins a match.
+
+\begin{table}[!t]
+\caption{Candidate sources with high direct relevance}
+\label{tab:priority-sources}
+\centering
+\footnotesize
+\begin{tabular}{p{0.31\columnwidth} p{0.15\columnwidth} p{0.44\columnwidth}}
+\hline
+Study & Year & Main contribution for close reading\\
+\hline
+Silver et al. & 2018 & Generalized self-play policy-value learning for chess\\
+Schrittwieser et al. & 2020 & Planning with a learned model without known dynamics\\
+McGrath et al. & 2022 & Linear probes of concepts acquired by AlphaZero\\
+Wieczerzak and Czarnul & 2023 & Dataset effects in neural position evaluation\\
+Madake et al. & 2023 & Hybrid minimax and learned-move estimation\\
+Kagkas et al. & 2023 & RBF, MLP, and CNN position evaluators\\
+Schut et al. & 2025 & Concept discovery and transfer to human chess players\\
+\hline
+\end{tabular}
+\end{table}
+
+The top sources do not have equal evidential roles. Silver et al. and
+Schrittwieser et al. are foundational for self-play and learned planning.
+Wieczerzak and Czarnul and Kagkas et al. are more relevant to a smaller
+supervised implementation. McGrath et al. and Schut et al. support
+interpretability and knowledge-transfer questions. Madake et al. describes
+a hybrid search prototype but requires careful methodological appraisal
+before it is treated as strong empirical evidence.
+
+The next close-reading set should include at least one anchor in every source
+family, then add the highest-impact matching papers. This is more informative
+than retaining a fixed number of the highest-cited records: citations measure
+visibility, while methodological relevance determines whether a paper resolves
+one of the review questions.
+
+\subsection{Authors, affiliations, and countries}
+In the 2016--2025 subset, Bibliometrix reports 5,659 author names and 6,266
+author appearances. The most productive author strings are Guy Haworth (17
+records) and Nelson Hernandez (16), followed by several strings with eight
+or fewer records. Name variants, initials, and organization-like entries
+still require disambiguation, so these frequencies are discovery leads rather
+than quality rankings.
+
+Affiliations are present for 921 records (48.8\%) in the analysis window.
+Bibliometrix reports China (108 records), the United States (56), Japan (27),
+the United Kingdom (23), and Canada (22) as the leading corresponding-author
+countries. Incomplete affiliations and inconsistent organization names limit
+institution-level conclusions; collaboration rankings should be revisited
+after normalization.
+
+\subsection{Selected synthesis views}
+For the Bibliometrix synthesis stage, the following views are the most useful
+for this review: the three-field plot for year/author/keyword evolution,
+thematic evolution for changes among classical search, neural evaluation,
+self-play, and efficiency, and collaboration-network views after institution
+and country normalization. A conceptual structure map is useful for identifying
+topic groups, while a trend-topics plot should be produced only after generic
+terms are excluded.
+
+\subsection{Bibliometrix options and synthesis decisions}
+Biblioshiny organizes the analysis as Search, Appraisal, Analysis, and
+Synthesis (SAAS)~\cite{aria2017}. This is valuable for the present study because it separates
+what was retrieved from what is interpretable. In the Analysis stage, the
+source, author, and document tabs will be used for annual production,
+source impact, local citations, and highly cited documents. The conceptual
+structure tab will use keyword co-occurrence, thematic mapping, thematic
+evolution, and multiple correspondence analysis (MCA). The intellectual
+structure tab will be used for document/author/source co-citation,
+bibliographic coupling, historiograph, and reference publication year
+spectroscopy (RPYS). The social structure tab will be used for co-authorship
+networks at author, institution, and country level.
+
+The options under \textsc{Synthesis} are not equally important for the
+research direction. The selected primary views are:
+\begin{enumerate}
+\item a three-field plot linking publication year, author, and normalized
+keyword, to connect influential contributors with changing topics;
+\item a thematic map and thematic evolution plot, with periods split into
+2016--2018, 2019--2021, and 2022--2025 to examine topic continuity and change;
+\item a Sankey/alluvial view linking sources, authors, and themes, used as an
+interpretive summary rather than a causal diagram; and
+\item normalized author, institution, and country collaboration networks, used
+to find groups and venues for the next full-text search.
+\end{enumerate}
+Co-citation, coupling, historiograph, and RPYS are secondary views. They are
+important for locating intellectual roots and landmark documents, but they
+should not decide eligibility. Word clouds and unrestricted trend-topic plots
+are not selected as evidence because generic terms such as ``chess'',
+``game'', ``data'', and ``network'' dominate the broad candidate corpus.
+
+\begin{table}[!t]
+\caption{Current indicators used to select synthesis views}
+\label{tab:synthesis-indicators}
+\centering
+\footnotesize
+\begin{tabular}{p{0.33\columnwidth}p{0.18\columnwidth}p{0.37\columnwidth}}
+\hline
+View & Pilot signal & Decision\\
+\hline
+Keywords & Reinforcement learning (70), deep learning (64), machine learning (60), artificial intelligence (59) & Primary conceptual mapping\\
+Sources & Procedia Computer Science (65), Knowledge-Based Systems (57), arXiv (55), Neurocomputing (52) & Inspect source relevance and document type\\
+Authors & Guy Haworth (17), Nelson Hernandez (16), Wu IC (8) & Disambiguate before productivity ranking\\
+Affiliations & Present for 921 records (48.8\%) & Normalize organizations before network analysis\\
+\hline
+\end{tabular}
+\end{table}
+
+The most frequent terms confirm that the corpus contains the intended
+AlphaZero/Stockfish and learning vocabulary, but also contains generic and
+possibly cross-domain records. Consequently, the next source-selection step
+will intersect three signals: direct relevance to learned chess evaluation,
+presence in a coherent thematic or collaboration cluster, and methodological
+detail. Citation count alone is insufficient, as shown by the highly cited
+general game-AI papers in the quantitative section.
+
+Author, institution, and country tables are supporting evidence rather than
+an end in themselves. They help decide which research groups, archives, and
+methodological traditions should receive a full-text search. They do not
+determine whether a paper is eligible or methodologically reliable.
+
+\section{Concept Map and Expected Contribution}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 12mm,
+  box/.style={draw, rounded corners, align=center, minimum width=31mm,
+    minimum height=9mm, font=\small},
+  arrow/.style={-{Latex[length=2mm]}, thick}
+]
+\node[box, fill=blue!8] (search) {Search strategy\\alpha-beta, MCTS, hybrid};
+\node[box, fill=green!8, right=of search] (evaluation) {Evaluation source\\handcrafted, neural, NNUE};
+\node[box, fill=orange!12, right=of evaluation] (training) {Training signal\\rules, labels, self-play};
+\node[box, fill=gray!12, below=of evaluation] (outcomes) {Reported outcomes\\Elo, error, speed, cost};
+\draw[arrow] (search) -- (evaluation);
+\draw[arrow] (evaluation) -- (training);
+\draw[arrow] (search) -- (outcomes);
+\draw[arrow] (evaluation) -- (outcomes);
+\draw[arrow] (training) -- (outcomes);
+\end{tikzpicture}
+\caption{Concept map for organizing the literature.}
+\label{fig:concept-map}
+\end{figure*}
+
+The literature can be organized along two axes: search strategy
+(alpha-beta, MCTS, or hybrid) and evaluation source (handcrafted, supervised,
+self-play policy-value, or NNUE). The expected contribution is a structured
+comparison of representation, training signal, inference cost, search
+integration, and evaluation protocol. Learned evaluation does not eliminate
+the importance of search engineering; it changes the information available at
+the search frontier.
+
+\section{Interpretation and Next Steps}
+
+The current candidate corpus supports a focused review of learned evaluation
+in chess engines.
+The current corpus is broad enough to identify relevant methods, but it still
+contains noisy records and incomplete metadata. The high citation indicators
+are influenced by landmark and general game-AI papers. The rise in records
+after 2018 is suggestive but cannot yet be interpreted as a field-wide
+publication trend.
+
+The next steps are to verify the mapped query and export in ScienceDirect,
+search ACM Digital Library, save exact result counts, complete title/abstract
+screening, record exclusion reasons, retrieve the most relevant full texts,
+normalize metadata, and select and verify a close-reading shortlist. Until these steps are complete,
+all quantitative values in this paper must be described as exploratory
+metrics.
+
+\section{Similar Work and Conclusions}
+Related work in this field includes classical alpha-beta-engine literature,
+self-play reinforcement learning, learned board evaluation, neural-network
+chess-play experiments, and interpretability studies. These families should
+not be merged solely because they contain chess or machine-learning keywords.
+They answer different questions: classical and NNUE work concerns efficient
+search; supervised work concerns learned position evaluation; policy-value
+work concerns planning and self-play; interpretability work concerns
+knowledge extraction.
+
+The qualitative analysis shows that the current corpus can support a focused
+review of learned chess evaluation, but it is not itself the review. The most
+important next step is not to add more generic records. It is to normalize
+metadata, screen the candidate corpus, retrieve representative full texts, and
+extract each study according to the synthesis matrix. A final review should
+compare search and evaluation rather than presenting strong engines as an
+unexplained ranking.
+
+\begin{thebibliography}{00}
+\bibitem{shannon1950} C. E. Shannon, ``Programming a computer for playing chess,'' \emph{Philosophical Magazine}, vol. 41, no. 314, pp. 256--275, 1950.
+\bibitem{knuth1975} D. E. Knuth and R. W. Moore, ``An analysis of alpha-beta pruning,'' \emph{Artificial Intelligence}, vol. 6, no. 4, pp. 293--326, 1975.
+\bibitem{silver2016} D. Silver \emph{et al.}, ``Mastering the game of Go with deep neural networks and tree search,'' \emph{Nature}, vol. 529, pp. 484--489, 2016.
+\bibitem{wu2016} D. J. Wu, ``DeepChess: End-to-end deep neural network for automatic evaluation of chess positions,'' in \emph{Proc. IEEE ICMLA}, 2016.
+\bibitem{he2016} K. He \emph{et al.}, ``Deep residual learning for image recognition,'' in \emph{Proc. IEEE CVPR}, 2016, pp. 770--778.
+\bibitem{hu2018} J. Hu, L. Shen, and G. Sun, ``Squeeze-and-excitation networks,'' in \emph{Proc. IEEE CVPR}, 2018, pp. 7132--7141.
+\bibitem{nasu2018} Y. Nasu, ``Efficiently updatable neural-network-based evaluation functions for computer shogi,'' in \emph{Proc. Game Programming Workshop}, 2018.
+\bibitem{page2021} M. J. Page \emph{et al.}, ``The PRISMA 2020 statement: An updated guideline for reporting systematic reviews,'' \emph{BMJ}, vol. 372, Art. no. n71, 2021.
+\bibitem{aria2017} M. Aria and C. Cuccurullo, ``bibliometrix: An R-tool for comprehensive science mapping analysis,'' \emph{Journal of Informetrics}, vol. 11, no. 4, pp. 959--975, 2017.
+\end{thebibliography}
+
+\end{document}

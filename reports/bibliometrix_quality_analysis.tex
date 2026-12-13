@@ -1,0 +1,590 @@
+\documentclass[conference,compsoc]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\title{Mapping Research on Learned Evaluation in Chess Engines:
+A Bibliometrix-Based Data-Quality and Source-Discovery Investigation}
+
+\author{\IEEEauthorblockN{Petruț Cristian Cătălin}
+\IEEEauthorblockA{Faculty of Mathematics and Computer Science\\
+West University of Timișoara\\
+Timișoara, Romania}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper documents an exploratory Bibliometrix investigation of literature
+on learned evaluation in chess engines. The purpose is to assess the
+descriptive quality of the merged bibliographic corpus, discover its
+conceptual and intellectual structure, and prioritize sources for subsequent
+full-text screening. The current merged Bibliometrix object contains 2,310
+records; 1,888 records fall in the intended 2016--2025 evidence window.
+Analysis used Bibliometrix 5.5.0 in R 4.6.2. The merge required restoration of
+source provenance and cited-reference data from retained raw fields. Author
+keywords were available for only 24.4\% of the in-window records, and
+affiliations for 48.8\%, so thematic and collaboration results are
+exploratory. Annual production rises from 58 records in 2016 to 328 in 2025.
+Normalized author keywords emphasize reinforcement learning, deep learning,
+machine learning, chess, and Monte Carlo Tree Search. Three-field, keyword
+network, thematic-map, thematic-evolution, and co-citation views suggest
+useful leads, but do not constitute eligibility or study-quality assessments.
+The results support a source-selection strategy based on topic relevance,
+method coverage, and experimental detail rather than citation counts alone.
+\end{abstract}
+
+\begin{IEEEkeywords}
+bibliometrix, chess engines, neural evaluation, alpha-beta search, AlphaZero,
+NNUE, bibliographic investigation, science mapping
+\end{IEEEkeywords}
+
+\section{Introduction}
+Chess engines provide a compact but demanding setting in which to study
+decision-making, search, and learned representations. A traditional engine
+combines minimax or alpha-beta search with a hand-designed evaluation
+function. Recent systems instead use learned value functions, policy-value
+networks, self-play, or efficiently updatable neural networks (NNUE). These
+approaches differ in their training signal, board representation, inference
+cost, search integration, and evaluation protocol. Comparing them requires
+more than listing strong engines: the contribution of the learned model must
+be distinguished from that of the search algorithm, training data, hardware,
+and match design.
+
+This investigation is a documentation and source-discovery stage for a
+literature review about learned chess evaluation. It does not evaluate the
+author's chess implementation and does not claim that the current candidate
+corpus is a completed systematic review. Bibliometric indicators can show
+where activity and connections occur, but they cannot determine whether a
+study is relevant, reproducible, or methodologically sound. Those questions
+require title/abstract and full-text screening.
+
+\subsection{Research questions}
+The investigation addresses the following questions:
+\begin{enumerate}
+\item What publication, source, author, and citation patterns characterize
+the candidate literature on chess and machine learning?
+\item Which concepts and themes connect learned evaluation, self-play,
+alpha-beta search, MCTS, and NNUE?
+\item How have the main keyword themes changed across 2016--2025?
+\item Which sources and papers should be prioritized for the next stage of
+manual screening and close reading?
+\item Which metadata limitations restrict the interpretations that can be
+made from the current merged corpus?
+\end{enumerate}
+
+\section{Methodology}
+
+\subsection{Scope, query, and sources}
+The intended topic is the interaction between learned chess-position
+evaluation and search. The core Boolean query used for the latest source
+exports was:
+
+\begin{quote}
+\small
+(chess OR ``computer chess'' OR ``chess engine'')\\
+AND\\
+(``neural network'' OR ``deep learning'' OR ``machine learning'' OR NNUE OR
+AlphaZero OR Stockfish)
+\end{quote}
+
+The conceptual vocabulary additionally includes board representation,
+supervised learning, self-play, value networks, evaluation functions,
+alpha-beta pruning, Monte Carlo Tree Search, playing strength, inference
+latency, and training cost. These terms guide interpretation and screening;
+they were not silently added to the documented retrieval query.
+
+Table~\ref{tab:source-counts} reports the records by source in the merged
+analysis dataset; these are not original search-hit counts. Duplicate
+handling was not independently audited for this analysis.
+
+\begin{table}[!t]
+\caption{Source provenance in the current merged object}
+\label{tab:source-counts}
+\centering
+\footnotesize
+\begin{tabular}{p{0.55\columnwidth}rr}
+\toprule
+Source label & Full object & 2016--2025\\
+\midrule
+ScienceDirect & 971 & 778\\
+OPENALEX & 599 & 485\\
+ISI (expected to be Web of Science) & 434 & 368\\
+IEEE Xplore & 306 & 257\\
+\midrule
+Total & 2,310 & 1,888\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main evidence window is 2016--2025. Older records are retained for
+historical context and citation-link analysis, but are not counted as main
+window records. The two records dated 2026 are excluded. English-language
+and Computer Science subject/theme filters were applied before download. The
+candidate corpus still requires screening for document
+type and direct relevance; the website subject filters do not guarantee that
+every record substantively concerns chess-engine methods.
+
+\subsection{Merge, repair, and normalization}
+The analysis used the merged object
+\texttt{mergedBibliometrixExport.RData}, loaded as a
+\texttt{bibliometrixDB} data frame. The merged object's \texttt{DB} field
+contained only the value \texttt{ISI}, while \texttt{DB\_Original} retained
+the source labels. The analysis copy therefore restored \texttt{DB} from
+\texttt{DB\_Original} for source-level summaries. Similarly, the merged
+\texttt{CR} field contained the literal missing-value marker, whereas
+\texttt{CR\_raw} retained cited references for some records. The analysis
+copy restored \texttt{CR} from \texttt{CR\_raw}; the source object was not
+overwritten.
+
+The author-keyword field (\texttt{DE}) was case-normalized and a small
+thesaurus was applied: singular/plural forms of neural network and
+convolutional neural network were combined; MCTS and ``Monte Carlo tree''
+were mapped to ``Monte Carlo Tree Search''; ``Alpha Beta Pruning'' was
+mapped to ``Alpha-Beta Pruning''; and ``chess engines'' was mapped to
+``chess engine''. The raw export remains available. This limited normalization
+is intended to improve readability, not to replace a full term-by-term
+thesaurus or manual screening.
+
+A separate \texttt{KW\_COMBINED} field was created in the analysis copy from
+\texttt{DE}, \texttt{ID}, and OpenAlex's \texttt{Keyword} field. Because
+\texttt{KW\_Merged} repeats terms already present in \texttt{DE} and
+\texttt{ID} for some sources, only its otherwise-missing terms are used as a
+fallback. OpenAlex's \texttt{Keyword IDs} are identifiers, not terms, and are
+not included. The companion \texttt{KW\_PROVENANCE} field records the
+originating column for each term (for example, \texttt{DE::CHESS} or
+\texttt{ID::CHESS}); \texttt{DB} separately preserves the source database.
+The combined field deduplicates normalized terms within each record, while
+the provenance field retains occurrences across the different source columns.
+
+\subsection{Bibliometrix analyses and options}
+The workflow follows the Search--Appraisal--Analysis--Synthesis sequence
+described for Bibliometrix/Biblioshiny~\cite{aria2017,aria2026}. R 4.6.2 and
+Bibliometrix 5.5.0 were used. The following views and settings were selected
+because they directly support the review questions:
+\begin{itemize}
+\item \textbf{Descriptive analysis:} overview, annual production, sources,
+authors, documents, citations, and corresponding-author countries.
+\item \textbf{Conceptual structure:} author-keyword co-occurrence network,
+thematic map, and thematic evolution. The map used normalized author
+keywords, a 100-term maximum, and a minimum-frequency setting of 8. The
+evolution analysis used 2016--2018, 2019--2021, and 2022--2025 periods,
+with a 100-term maximum and minimum frequency 5.
+\item \textbf{Intellectual structure:} reference co-citation using the
+30 most frequent cited references. This is exploratory because cited
+references are absent for part of the corpus.
+\item \textbf{Social structure:} collaboration indicators (co-authors per
+document and international co-authorship) and corresponding-author country
+summaries. No institution-level collaboration network is interpreted because
+affiliation strings are incomplete and inconsistent.
+\item \textbf{Synthesis:} a three-field plot linking publication year, author,
+and author keyword, with the top 8 years, 10 authors, and 12 keywords.
+Thematic evolution was selected as the principal time-based synthesis view.
+\end{itemize}
+
+Bibliometrix's descriptive keyword ranking reports both the broad database
+keyword field (\texttt{ID}) and the author-keyword field (\texttt{DE}).
+\texttt{ID} is more complete but includes generic and cross-game terms;
+\texttt{DE} is more interpretable but present for only 461 records in the
+evidence window. \texttt{KW\_COMBINED} is populated for 1,804 records
+(95.6\%), but mixes author-supplied and database/OpenAlex keywords. It is
+available for broader exploration and is not substituted for \texttt{DE} in
+the author-keyword figures. Those figures are explicitly treated as a
+partial-metadata view. A
+non-zero community-repulsion setting caused a layout error in the installed
+network stack when duplicate case variants were present. Case normalization
+and zero repulsion produced a reproducible thematic map.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm and 7mm,
+  box/.style={draw, rounded corners, align=center, minimum width=27mm,
+    minimum height=10mm, font=\scriptsize},
+  arrow/.style={-{Latex[length=1.8mm]}, thick}
+]
+\node[box, fill=blue!8] (query) {Research questions\\and query};
+\node[box, fill=blue!8, right=of query] (sources) {Database exports\\ScienceDirect, OpenAlex, WoS, IEEE};
+\node[box, fill=orange!12, right=of sources] (merge) {Convert and merge\\(deduplication audit pending)};
+\node[box, fill=orange!12, right=of merge] (audit) {Restore provenance,\\audit metadata};
+\node[box, fill=green!8, below=of audit] (descriptive) {Descriptive\\sources, authors, documents};
+\node[box, fill=green!8, left=of descriptive] (conceptual) {Conceptual\\keywords, themes, evolution};
+\node[box, fill=green!8, left=of conceptual] (intellectual) {Intellectual/social\\co-citation, collaboration};
+\node[box, fill=gray!12, left=of intellectual] (synthesis) {Synthesis\\select papers for screening};
+\draw[arrow] (query) -- (sources);
+\draw[arrow] (sources) -- (merge);
+\draw[arrow] (merge) -- (audit);
+\draw[arrow] (audit) -- (descriptive);
+\draw[arrow] (descriptive) -- (conceptual);
+\draw[arrow] (conceptual) -- (intellectual);
+\draw[arrow] (intellectual) -- (synthesis);
+\end{tikzpicture}
+\caption{Bibliometrix workflow for corpus description, structure mapping, and source prioritization.}
+\label{fig:workflow}
+\end{figure*}
+
+\section{Results}
+
+\subsection{Corpus profile and publication activity}
+The current merged object contains 2,310 records across 1950--2026. There are
+1,888 records in the 2016--2025 window, 420 before 2016, and two from 2026.
+The evidence-window subset spans 942 distinct sources. Bibliometrix reports
+an annual growth rate of 21.23\% and a mean document age of 4.22 years for
+this subset. These values describe this merged candidate corpus, not the
+growth rate or complete output of the field.
+
+Annual production rises from 58 records in 2016 to 328 in 2025, a 5.66-fold
+increase. The distribution is not smooth: counts rise sharply in 2018 and
+continue increasing through 2025. This is consistent with growing activity
+around machine learning and game-playing systems, but also reflects the
+combined coverage and indexing practices of the source databases.
+
+\begin{table}[!t]
+\caption{Annual production in the evidence window}
+\label{tab:annual}
+\centering
+\footnotesize
+\begin{tabular}{rrrr}
+\toprule
+Year & Records & Year & Records\\
+\midrule
+2016 & 58 & 2017 & 63\\
+2018 & 127 & 2019 & 154\\
+2020 & 195 & 2021 & 200\\
+2022 & 229 & 2023 & 246\\
+2024 & 288 & 2025 & 328\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{outputs/figures/annual_production.pdf}
+\caption{Annual publication counts in the 2016--2025 analysis window.}
+\label{fig:annual-production}
+\end{figure}
+
+\subsection{Metadata quality and analytical coverage}
+The principal limitation is uneven field completeness (Fig.~\ref{fig:metadata}).
+Titles and publication years are complete, and author names, sources, DOI,
+and abstracts are present for most records. Author keywords occur in only
+24.4\% of records, and affiliations in 48.8\%. Cited references were
+recovered for 60.5\% of records from \texttt{CR\_raw}. Thus, keyword
+mapping, institutional rankings, and citation-network results represent
+subsets rather than the entire candidate corpus.
+
+\begin{table}[!t]
+\caption{Completeness of key metadata fields}
+\label{tab:completeness}
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Field & Records present & Completeness\\
+\midrule
+Authors & 1,883 & 99.7\%\\
+Title & 1,888 & 100.0\%\\
+Source & 1,864 & 98.7\%\\
+Abstract & 1,694 & 89.7\%\\
+Author keywords (\texttt{DE}) & 461 & 24.4\%\\
+Keywords Plus/database keywords (\texttt{ID}) & 1,232 & 65.3\%\\
+Combined keywords (\texttt{KW\_COMBINED}) & 1,804 & 95.6\%\\
+Affiliations & 921 & 48.8\%\\
+DOI & 1,690 & 89.5\%\\
+Cited references & 1,142 & 60.5\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{outputs/figures/metadata_completeness.pdf}
+\caption{Completeness of selected metadata fields after restoring the cited-reference field from the retained raw column.}
+\label{fig:metadata}
+\end{figure}
+
+\subsection{Sources, authors, and documents}
+The most frequent non-empty sources in the evidence window are \emph{Procedia
+Computer Science} (65 records), \emph{Knowledge-Based Systems} (57),
+\emph{arXiv} (55), \emph{Neurocomputing} (52), and \emph{Applied Soft
+Computing} (40). \emph{Engineering Applications of Artificial Intelligence}
+has 32 records and \emph{ICGA Journal} has 31. This spread indicates that
+the candidate literature crosses proceedings, journals, preprints, and
+specialist computer-chess venues. It also makes document-type and
+peer-review checks necessary before treating the source list as a reading
+list.
+
+The most productive author strings are Guy Haworth (17 records) and Nelson
+Hernandez (16), followed by several authors with eight or fewer records.
+These rankings help identify repeated contributors and specialist venues,
+but name variants and repeated tournament/report contributions can inflate
+productivity. The ranking is therefore a discovery aid, not a measure of
+research quality or influence.
+
+\begin{table}[!t]
+\caption{Leading sources and author strings}
+\label{tab:leaders}
+\centering
+\footnotesize
+\begin{tabular}{p{0.60\columnwidth}r}
+\toprule
+Source & Records\\
+\midrule
+Procedia Computer Science & 65\\
+Knowledge-Based Systems & 57\\
+arXiv & 55\\
+Neurocomputing & 52\\
+Applied Soft Computing & 40\\
+\midrule
+Author string & Records\\
+\midrule
+Guy Haworth & 17\\
+Nelson Hernandez & 16\\
+Wu IC & 8\\
+Demis Hassabis & 7\\
+Kaneko T & 7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among the most cited candidate papers in the evidence window are Silver
+\emph{et al.}'s self-play algorithm for chess, shogi, and Go~\cite{silver2018}
+and Schrittwieser \emph{et al.}'s learned-model planning work~\cite{schrittwieser2020}.
+Bibliometrix's top-reference co-citation view likewise emphasizes Silver
+(2018, 2016, and 2017), Schrittwieser (2020), Mnih (2015), Browne (2012),
+and Vinyals (2019). This points to a strong reinforcement-learning, planning,
+and MCTS intellectual lineage. Some influential references concern Go or
+general game AI rather than chess-specific neural evaluation, so relevance
+must be checked at full text.
+
+\subsection{Conceptual structure: keyword co-occurrence}
+After case-folding and the stated thesaurus substitutions, the most frequent
+author-keyword terms are reinforcement learning (70 occurrences), deep
+learning (64), machine learning (60), artificial intelligence (59), chess
+(54), neural networks (45), deep reinforcement learning (30), and Monte
+Carlo Tree Search (27). AlphaZero appears 22 times and alpha-beta pruning
+12 times. These counts are based on the 461 records with usable author
+keywords, not all 1,888 records.
+
+The 30-term co-occurrence matrix shows strong links between machine learning
+and artificial intelligence (weight 16), reinforcement learning and
+artificial intelligence (13), machine learning and chess (13), deep learning
+and machine learning (10), and reinforcement learning and deep learning (9).
+The result supports a broad learning-and-game-search cluster. It also shows
+that the corpus is not restricted to chess-engine evaluation: the general
+AI/game vocabulary remains prominent. The network in Fig.~\ref{fig:keyword-network}
+uses the top terms and a Fruchterman--Reingold layout; communities are
+computed using Louvain clustering.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{outputs/figures/keyword_network.pdf}
+\caption{Author-keyword co-occurrence network derived from the Bibliometrix matrix.}
+\label{fig:keyword-network}
+\end{figure}
+
+\subsection{Thematic map and evolution}
+The thematic map identifies five clusters in the normalized author-keyword
+subset. The largest labelled clusters are reinforcement learning, deep
+learning, machine learning, deep reinforcement learning, and chess engine.
+The map's cluster frequency is a term-occurrence aggregate, not a count of
+unique papers. Reinforcement learning has the highest reported centrality
+(1.22); the map places it as a connected theme. Deep learning and machine
+learning are also prominent. The smaller chess-engine cluster is more
+domain-specific, but has lower centrality in this partial keyword set.
+
+\begin{table}[!t]
+\caption{Leading thematic-map clusters}
+\label{tab:themes}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Cluster label & Frequency & Centrality & Density\\
+\midrule
+Reinforcement learning & 262 & 1.22 & 36.2\\
+Deep learning & 194 & 0.65 & 28.6\\
+Machine learning & 214 & 0.63 & 25.9\\
+Deep reinforcement learning & 152 & 0.64 & 27.1\\
+Chess engine & 80 & 0.32 & 30.6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{outputs/figures/thematic_map.pdf}
+\caption{Bibliometrix thematic map using normalized author keywords.}
+\label{fig:thematic-map}
+\end{figure}
+
+The thematic-evolution analysis uses three periods. Only 53 records in
+2016--2018, 120 in 2019--2021, and 288 in 2022--2025 contain author keywords;
+these sum to the 461 records available for the map. Early themes include
+neural networks, deep learning, and machine learning. In 2019--2021, chess,
+deep learning, reinforcement learning, and MCTS become visible. In
+2022--2025, reinforcement learning, machine learning, and deep reinforcement
+learning remain prominent, alongside an optimization theme. The cross-period
+links show continuity as well as shifts; they do not prove that one topic
+caused another. The flow diagram displays selected links with inclusion
+weight at least 0.20.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.93\textwidth]{outputs/figures/thematic_evolution.pdf}
+\caption{Thematic evolution across three periods, based on the 461 records with author keywords.}
+\label{fig:thematic-evolution}
+\end{figure*}
+
+\subsection{Synthesis: three-field view}
+The selected three-field plot links publication year to author and normalized
+author keyword (Fig.~\ref{fig:three-fields}). This is useful for following
+which contributors are associated with the emerging method vocabulary and
+for discovering sources to inspect. The plot is intentionally limited to the
+top 8 years, 10 authors, and 12 keywords to remain readable. It should not be
+read as evidence that an author or topic represents the whole field: both
+author and keyword metadata are incomplete or inconsistently normalized.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{outputs/figures/three_fields.pdf}
+\caption{Bibliometrix three-field synthesis: publication year, author, and author keyword.}
+\label{fig:three-fields}
+\end{figure*}
+
+\subsection{Intellectual and social structure}
+Restoring \texttt{CR} from \texttt{CR\_raw} yielded 10,967 cited-reference
+entries in the evidence-window analysis. A co-citation network of the 30
+most frequent cited references contained 760 non-zero matrix cells. The
+strong references include AlphaZero, MCTS, and reinforcement-learning
+foundations. Because about 39.5\% of records lack cited references, these
+connections are partial and likely favor sources with richer exports.
+Bibliographic coupling and historiograph results should be treated with the
+same caution until reference coverage is improved and checked.
+
+The corresponding-author country summary is led by China (108 records), the
+United States (56), Japan (27), the United Kingdom (23), and Canada (22).
+Bibliometrix reports international co-authorship for 4.45\% of the corpus.
+Affiliation data are present for fewer than half of records and contain
+institutional spelling variants. Country and institution results are
+therefore descriptive leads, not a reliable global ranking.
+
+\subsection{Citation-field audit}
+For 2016--2025, the merged \texttt{TC} field sums to 52,054, with a mean of
+27.57 and a median of zero. The distribution is extremely skewed: the
+AlphaZero paper by Silver \emph{et al.} has 7,752 recorded citations, and
+the Schrittwieser \emph{et al.} paper has 3,509. A field audit also found
+eight records whose citation count equals their publication year; several
+of these are unrelated 2025 items. This is a warning of possible
+cross-source mapping inconsistency. Citation means, h-indexes, and raw
+citation rankings are therefore not used as decisive source-selection
+criteria.
+
+\subsection{Source prioritization for close reading}
+Bibliometrix is most useful here as a candidate-discovery aid. The next
+reading set should cover the method families in Table~\ref{tab:priority} and
+then be screened manually for eligibility, experimental rigor, and
+reproducibility. The table is a shortlist of leads, not a list of included
+studies. Citation counts are not used as a sole ranking criterion.
+
+\begin{table*}[!t]
+\caption{Candidate sources for the next close-reading stage}
+\label{tab:priority}
+\centering
+\footnotesize
+\begin{tabular}{p{0.37\textwidth}p{0.12\textwidth}p{0.43\textwidth}}
+\toprule
+Candidate paper & Year & Why it is a useful lead\\
+\midrule
+Silver et al., ``A general reinforcement learning algorithm that masters chess, shogi, and Go through self-play'' & 2018 & Anchor for self-play and policy/value learning in chess.\\
+Schrittwieser et al., ``Mastering Atari, Go, chess and shogi by planning with a learned model'' & 2020 & Planning and learned-model comparison across games, including chess.\\
+McGrath et al., ``Acquisition of chess knowledge in AlphaZero'' & 2022 & Interpretability and analysis of learned chess concepts.\\
+David et al., ``DeepChess: End-to-end deep neural network for automatic learning in chess''~\cite{deepchess2016} & 2016 & Direct neural-evaluation candidate within the evidence window.\\
+``Dataset related experimental investigation of chess position evaluation using a deep neural network'' & 2023 & Candidate on training data and position-evaluation design; DOI: \url{https://doi.org/10.1007/978-3-031-30442-2_32}.\\
+``Implementing the Chess Engine using NNUE with Nega-Max Algorithm'' & 2024 & Recent NNUE integration candidate; appraise its baseline and match protocol; DOI: \url{https://doi.org/10.1109/CONECCT62155.2024.10677087}.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The final close-reading set should also include studies on alpha-beta
+integration, position representations, and engine evaluation protocols.
+Screen titles and abstracts first, retrieve full texts, and record reasons
+for exclusion. In particular, inspect the candidate papers' baselines,
+hardware, number of games or positions, time controls, and code/data
+availability before comparing performance claims.
+
+\section{Similar Work}
+This investigation uses bibliometric science mapping as a complement to
+structured evidence synthesis, not as a substitute for it. The PRISMA 2020
+reporting guidance is relevant to the later review stages of screening and
+flow reporting~\cite{page2021}. Existing work on AlphaZero, learned-model
+planning, and chess knowledge acquisition provides methodological anchors
+for the candidate reading set~\cite{silver2018,schrittwieser2020,mcgrath2022}.
+The current paper does not claim to be a systematic review of that work.
+
+\section{Conclusions and Next Steps}
+The current merged corpus supports a useful exploratory map of research
+activity. Publication production increases over 2016--2025, and the most
+visible normalized author-keyword themes are reinforcement learning, deep
+learning, machine learning, chess, neural networks, and MCTS. Thematic
+evolution and co-citation analysis suggest links from general
+reinforcement-learning and planning foundations toward chess-focused
+evaluation and engine work. Three-field synthesis identifies potential
+authors and source pathways for close reading.
+
+The data-quality audit constrains these conclusions. Author keywords and
+affiliations are incomplete, cited references are only partially available,
+and the citation field contains records that should be checked. Two 2026
+records were excluded from the main window.
+
+The immediate next actions are to improve keyword and affiliation
+normalization, screen titles and abstracts, and retrieve full texts for the
+shortlist. Final inclusion and quality judgments must be based on study
+methods and evidence, not bibliometric prominence.
+
+\begin{thebibliography}{00}
+\bibitem{aria2017}
+M. Aria and C. Cuccurullo, ``bibliometrix: An R-tool for comprehensive
+science mapping analysis,'' \emph{Journal of Informetrics}, vol. 11, no. 4,
+pp. 959--975, 2017.
+
+\bibitem{aria2026}
+M. Aria, C. Cuccurullo, L. D'Aniello, and M. Spano, ``Biblioshiny and the
+SAAS Workflow: An integrated framework for transparent and reproducible
+science mapping. A demonstration through the replication of a study,''
+\emph{Journal of Informetrics}, vol. 20, no. 3, 2026.
+
+\bibitem{page2021}
+M. J. Page \emph{et al.}, ``The PRISMA 2020 statement: An updated guideline
+for reporting systematic reviews,'' \emph{BMJ}, vol. 372, Art. no. n71,
+2021.
+
+\bibitem{silver2018}
+D. Silver \emph{et al.}, ``A general reinforcement learning algorithm that
+masters chess, shogi, and Go through self-play,'' \emph{Science},
+vol. 362, no. 6419, pp. 1140--1144, 2018.
+
+\bibitem{schrittwieser2020}
+J. Schrittwieser \emph{et al.}, ``Mastering Atari, Go, chess and shogi by
+planning with a learned model,'' \emph{Nature}, vol. 588, pp. 604--609,
+2020.
+
+\bibitem{mcgrath2022}
+T. McGrath \emph{et al.}, ``Acquisition of chess knowledge in AlphaZero,''
+\emph{Proceedings of the National Academy of Sciences}, vol. 119, no. 47,
+2022.
+
+\bibitem{deepchess2016}
+E. David, N. S. Netanyahu, and L. Wolf, ``DeepChess: End-to-end deep neural
+network for automatic learning in chess,'' in \emph{Artificial Neural
+Networks and Machine Learning -- ICANN 2016}, pp. 88--96, 2016.
+
+\end{thebibliography}
+
+\end{document}

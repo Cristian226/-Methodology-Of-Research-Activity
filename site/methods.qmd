@@ -1,0 +1,127 @@
+---
+title: "Methods and data provenance"
+---
+
+## Research scope
+
+The investigation concerns learned evaluation of chess positions and its
+relationship to chess-engine search, including supervised learning,
+reinforcement learning, AlphaZero-style policy/value systems, alpha-beta,
+Monte Carlo Tree Search (MCTS), and NNUE. English-language and Computer
+Science subject/theme filters were applied at each source website before
+records were downloaded. The filters reduce irrelevant material but do not
+replace screening for whether a record substantively concerns computational
+chess methods. Physical chess robots and board manipulation are out of scope
+unless the paper's contribution is about computational chess-engine methods.
+
+The intended main publication window is 2016--2025. Older records are retained
+in the master object for historical context and citation-link analysis, but
+are excluded from the primary analysis window.
+
+## Search expression and filters
+
+The documented core Boolean expression is:
+
+```text
+(chess OR "computer chess" OR "chess engine")
+AND
+("neural network" OR "deep learning" OR "machine learning" OR NNUE OR AlphaZero OR Stockfish)
+```
+
+The English-language and Computer Science subject/theme filters were applied
+on each website before download. Searches used title, abstract, and/or keyword
+fields as supported by each source. The saved project files do not preserve
+the exact database-specific field syntax, query-history timestamps, or
+original result-hit counts. These are marked as unavailable in
+[`search_log.csv`](../data/search_log.csv), rather than inferred from imported row
+counts.
+
+## Source objects
+
+| Source | Imported source-object records | Export present in working folder |
+|---|---:|---|
+| OpenAlex | 770 | CSV |
+| IEEE Xplore | 377 | CSV |
+| ScienceDirect | 988 | BibTeX |
+| Web of Science | 435 | Text export |
+| **Total source-object rows** | **2,570** | |
+
+The available query/filter reference log is:
+
+```{r}
+#| echo: false
+#| warning: false
+search_log <- read.csv("data/search_log.csv", na.strings = character())
+knitr::kable(
+  search_log[
+    c(
+      "source",
+      "language_filter",
+      "subject_filter",
+      "search_date",
+      "database_hit_count",
+      "imported_source_object_rows"
+    )
+  ],
+  caption = "Search-history details available from the saved project files"
+)
+```
+
+The merged Bibliometrix object has 2,310 rows. The difference between source
+rows and merged rows is **not** treated as an audited duplicate count: the
+record-level merge decisions have not been independently checked. The
+imported row counts are not database result-hit counts. The source exports
+contain bibliographic records from protected or licensed services and are
+therefore excluded from the public repository.
+
+## Candidate-corpus accounting
+
+| Stage | Records | Interpretation |
+|---|---:|---|
+| Rows in merged source object | 2,310 | Before time-window selection |
+| Main analysis window, 2016--2025 | 1,888 | Candidate records |
+| Earlier than 2016 | 420 | Retained for context/reference analysis |
+| Dated after 2025 | 2 | Excluded from the main window |
+| Relevance-screened records | Not yet recorded | Screening has not been completed |
+| Full texts assessed / included studies | Not yet recorded | Do not report as PRISMA flow counts |
+
+These are descriptive preprocessing counts, not a complete PRISMA 2020 flow.
+In particular, the number of duplicate records removed and the title/abstract
+screening decisions require an auditable record-level screening log.
+
+## Field harmonization
+
+The merged source does not map every keyword-like value into a single
+Bibliometrix field. The analysis script preserves the original columns and
+creates two additional fields in the analysis copy:
+
+- `KW_COMBINED`: normalized, unique term text gathered from `DE`, `ID`,
+  OpenAlex `Keyword`, and only otherwise-unrepresented terms in `KW_Merged`.
+- `KW_PROVENANCE`: a semicolon-separated `field::term` entry for every
+  field-specific term, such as `DE::CHESS` or `ID::CHESS`.
+
+OpenAlex `Keyword IDs` are identifiers rather than term text and are not
+included. Combined terms are deduplicated within each record, while
+provenance retains the source-field origin for terms that occur in more than
+one field. `DB` separately preserves the source database. This creates a
+broader exploratory field; it does not convert indexed terms into author
+keywords.
+
+## Analysis steps and rationale
+
+1. Load the authorized merged Bibliometrix RData file and restore original
+   source labels from `DB_Original`.
+2. Restore cited references from `CR_raw` for analysis; do not overwrite the
+   master export.
+3. Keep publication years 2016--2025 for the primary analysis.
+4. Normalize author keywords and construct combined keywords plus provenance.
+5. Summarize field completeness by source and generate aggregate CSV tables.
+6. Describe annual production and analyze author-keyword co-occurrence,
+   thematic mapping/evolution, three-field relationships, and reference
+   co-citation.
+7. Interpret each network as exploratory; metadata coverage is incomplete,
+   duplicate decisions are unaudited, and records have not been screened for
+   relevance or study quality.
+
+The full analysis settings and interpretation are in
+[`bibliometrix_quality_analysis.tex`](../reports/bibliometrix_quality_analysis.tex).

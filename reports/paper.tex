@@ -1,0 +1,289 @@
+\documentclass[conference,compsoc]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{array}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\title{From Alpha-Beta Search to Neural Evaluation: An Initial Bibliographic Investigation}
+
+\author{\IEEEauthorblockN{Petruț Cristian Cătălin}
+\IEEEauthorblockA{Faculty of Mathematics and Computer Science\\
+West University of Timișoara\\
+Timișoara, Romania}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chess engines have developed from systems based on handcrafted evaluation functions into hybrid systems that combine classical search with learned models. This paper presents a protocol for a systematic literature review of that transition, focusing on the relationship between alpha-beta search and neural evaluation. It will examine how modern systems represent chess positions, how learned evaluators are trained, how they interact with alpha-beta search or Monte Carlo Tree Search (MCTS), and how playing strength and computational efficiency are measured. The review will compare classical engines, AlphaZero-style policy-value systems, NNUE-based engines, and supervised neural evaluation methods. It is motivated by a bachelor thesis implementation of a convolutional evaluator coupled with alpha-beta search, but the thesis implementation is not treated as evidence for the review. The current records form a candidate corpus, not the final set of included studies.
+\end{abstract}
+
+\begin{IEEEkeywords}
+chess engines, alpha-beta search, neural evaluation, AlphaZero, NNUE, systematic literature review
+\end{IEEEkeywords}
+
+\section{Introduction}
+Chess is a longstanding test problem for artificial intelligence because its rules are compact while its game tree is extremely large. A chess-playing program cannot normally examine every continuation until the end of the game. It must select promising moves, search selectively, and estimate the value of positions that cannot be explored further. This has made chess engines an important meeting point between symbolic search, domain-specific heuristics, and machine learning.
+
+Early and classical engines addressed the problem primarily through minimax or negamax search combined with handcrafted evaluation functions. These functions assigned values to material balance, mobility, king safety, pawn structure, piece activity, and other positional features. Alpha-beta pruning, transposition tables, move ordering, quiescence search, and related techniques made it possible to explore deeper parts of the game tree without evaluating every branch. The resulting systems demonstrate how far carefully engineered search can be pushed.
+
+The role of machine learning has expanded significantly in the last decade. Deep neural networks can learn spatial and strategic patterns from chess positions, while reinforcement-learning systems can learn policies and values from self-play. AlphaZero showed that a policy-value network combined with Monte Carlo Tree Search could achieve very high playing strength through self-play. In a different direction, NNUE-based engines demonstrated that a compact, efficiently updatable neural network could replace a handcrafted evaluator while preserving the classical alpha-beta search framework.
+
+These developments form a design space with different choices concerning representation, training data, search, hardware, and evaluation. A deep policy-value network may provide expressive strategic knowledge but require expensive inference. An NNUE evaluator may be extremely fast but use a specialized feature representation. A supervised evaluator trained from engine-labelled positions may be accessible to researchers with limited computing resources, but it may inherit the biases and limitations of its teacher. Consequently, a meaningful comparison must separate the contribution of the model from the contribution of the search algorithm and the experimental hardware.
+
+This paper defines the initial idea and protocol for reviewing that design space. It is related to the author’s bachelor thesis, which implements a residual convolutional network trained to estimate chess positions and integrates it with alpha-beta search. The main purpose is to organize and compare results reported by other researchers and identify open questions for future experiments. The review will follow a transparent search, screening, extraction, and synthesis process; its conclusions will only be reported after the final searches and full-text checks are complete.
+
+\section{Main Problem}
+The central problem is the lack of a common framework for comparing learned and classical chess engines. The literature uses overlapping terms, including evaluation function, value network, policy-value network, neural evaluator, and NNUE. These terms may refer to models with substantially different inputs, outputs, training objectives, and computational costs. It is therefore difficult to determine whether a reported improvement comes from the neural architecture, the training data, the search method, or the experimental conditions. A systematic review is appropriate because the relevant evidence is distributed across different venues and uses inconsistent terminology.
+
+The search component introduces an important distinction. Classical alpha-beta search uses bounds and pruning to focus computation on variations that can affect the decision. Monte Carlo Tree Search allocates simulations to promising branches and is commonly paired with a policy-value model. Other systems combine elements of both approaches. A comparison that ignores this distinction may incorrectly attribute the complete playing strength of an engine to its neural network.
+
+The evaluation component introduces a second distinction. Handcrafted evaluators encode chess knowledge explicitly. Supervised neural evaluators learn from labelled positions, often using engine evaluations as targets. Reinforcement-learning systems obtain their training signal from game outcomes or self-play. NNUE systems use sparse or incrementally maintainable features so that evaluation remains fast inside a deep classical search. These approaches optimize different objectives and should not be compared only by a single headline rating.
+
+The review will address six questions:
+\begin{enumerate}
+\item How have chess-engine evaluation functions evolved from handcrafted heuristics to learned models?
+\item Which board representations and neural architectures are used for chess evaluation?
+\item How are learned evaluators integrated with alpha-beta search or MCTS?
+\item Which training data, targets, and optimization procedures are reported?
+\item Which metrics and match protocols are used to support claims about engine quality?
+\item What limitations and reproducibility information are reported in these experiments?
+\end{enumerate}
+
+Engine strength depends on hardware, time controls, opening selection, search depth, model version, and opponent configuration. Prediction accuracy against Stockfish is not identical to playing strength, and a result obtained in self-play is not automatically comparable with a result obtained in matches against a fixed opponent. These differences make a structured extraction table essential.
+
+\section{Proposed Bibliographic-Review Approach}
+The review uses a structured search, screening, data-extraction, quality-appraisal, and synthesis process. The protocol is informed by the PRISMA 2020 reporting principles~\cite{page2021}; the review itself is not yet complete. The current merged object contains exports from ScienceDirect, Web of Science, IEEE Xplore, and OpenAlex. Before downloading records, English-language and Computer Science subject/theme filters were applied on each source website. These filters narrowed retrieval toward computer-science research but do not replace the subsequent relevance screening. ACM Digital Library, Semantic Scholar, DBLP, and Google Scholar remain possible supplementary sources for discovery and citation chaining and are not represented in the current merged object.
+
+The exact two-block query used for the latest dataset exports was:
+
+\begin{quote}
+\small
+(chess OR ``computer chess'' OR ``chess engine'') AND (``neural network'' OR ``deep learning'' OR ``machine learning'' OR NNUE OR AlphaZero OR Stockfish)
+\end{quote}
+
+The broader keyword matrix is used for interpretation and screening, not as a
+replacement for the documented retrieval query.
+
+The primary evidence window covers 2016--2025; older articles may be retained as methodological background when they define concepts such as minimax or alpha-beta pruning. All downloaded records are in English because an English-language filter was applied at each source. The intended evidence consists of journal articles, peer-reviewed conference papers, and academic book chapters on chess engines, position evaluation, neural board representations, learned search, or evaluation protocols for chess-playing agents. Theses, dissertations, preprints, project pages, datasets, editorials, and patents are outside the intended evidence set. The Computer Science subject/theme filters were also intended to reduce unrelated material. In particular, work focused on physical chess-playing robots, robot hardware, or board manipulation is out of scope unless its substantive contribution concerns computational chess-engine methods. Papers about other games are eligible only when their chess method or result is explicitly analysed.
+
+The current merged Bibliometrix object contains 2,310 candidate records, of which 1,888 fall in the 2016--2025 evidence window. This is a search-stage corpus, not the final eligible set. After title/abstract screening, no more than 50 relevant papers will be selected for detailed reading. Each screened record should store its source, query, search date, publication type, screening status, and exclusion reason where applicable. The existing close-reading list must be regenerated from the current merged object.
+
+Screening will occur in two stages. First, titles and abstracts will be checked against the eligibility criteria. Second, potentially relevant full texts will be assessed and excluded records will receive a documented reason. The final report will present a PRISMA-style flow summary containing records identified, duplicates removed, records screened, full texts assessed, and studies included. If practical, a second reader will independently check a sample of screening decisions; disagreements will be resolved through discussion.
+
+For every selected paper, the extraction form will record:
+\begin{itemize}
+\item publication metadata, venue, year, and study type;
+\item board representation, model architecture, output target, and search algorithm;
+\item training data, labels or self-play procedure, hardware, and inference cost;
+\item baselines, time controls, match opponents, sample size, and reported metrics; and
+\item limitations, availability of code or data, and information needed to reproduce the experiment.
+\end{itemize}
+
+Study quality will be appraised using a small checklist rather than a single numerical score. The checklist will ask whether the paper describes its data and target, identifies the model and search configuration, provides an appropriate baseline, reports a reproducible evaluation protocol, and discusses threats to validity. Results will be synthesized first as a taxonomy and evidence table. Where protocols and outcomes are sufficiently comparable, the review will compare trends in playing strength, prediction quality, inference speed, training cost, and interpretability. A statistical meta-analysis is not expected because engine strength, hardware, openings, and time controls are likely to be too heterogeneous.
+
+The working vocabulary combines terms from three clusters, while the latest
+dataset retrieval used the exact two-block query above:
+
+\begin{table}[!t]
+\caption{Initial keyword matrix}
+\label{tab:keyword-matrix}
+\centering
+\footnotesize
+\begin{tabular}{p{0.27\columnwidth} p{0.32\columnwidth} p{0.27\columnwidth}}
+\hline
+Domain & Learning & Search and evaluation\\
+\hline
+chess, computer chess, chess engine & neural network, deep learning, NNUE & alpha-beta, MCTS\\
+Stockfish, AlphaZero, Leela Chess Zero & supervised, self-play, value network & position evaluation, evaluation function\\
+\hline
+\end{tabular}
+\end{table}
+
+The current merged object is a candidate corpus, not a set of eligible studies. Exact database result counts and search dates must be verified against source exports, and screening decisions and exclusion reasons must be recorded before the final paper is submitted. A search export is evidence of discovery, not automatically evidence of eligibility.
+
+An earlier close-reading shortlist has not been regenerated from the current
+merged object and should not be used as a result. After screening, select no
+more than 50 eligible records for detailed reading using direct relevance,
+methodological detail, and influence.
+
+\section{Current Merged Dataset: Descriptive Baseline}
+The current source-specific Bibliometrix objects contain 770 OpenAlex, 377
+IEEE Xplore, 988 ScienceDirect, and 435 Web of Science records. The merged
+object contains 2,310 records, including 1,888 from 2016--2025, 420 earlier
+records, and two dated 2026. Duplicate decisions have not been independently
+audited, so the difference between imported source rows and the merged object
+is not presented as a confirmed duplicate count. This corpus is used for
+exploratory description, not as the final eligible study set.
+
+\begin{table}[!t]
+\caption{Quantitative indicators from the current merged object}
+\label{tab:current-metrics}
+\centering
+\footnotesize
+\begin{tabular}{p{0.56\columnwidth}r}
+\hline
+Indicator & Value\\
+\hline
+Records in merged object & 2,310\\
+Records from 2016--2025 & 1,888\\
+Records before 2016 & 420\\
+Records dated 2026 & 2\\
+Total citations in merged object & 115,750\\
+Mean citations per merged record & 50.11\\
+h-index of merged object & 62\\
+i10-index of merged object & 280\\
+Total citations in 2016--2025 subset & 52,054\\
+Mean citations in 2016--2025 subset & 27.57\\
+h-index of 2016--2025 subset & 52\\
+i10-index of 2016--2025 subset & 212\\
+Records with DOI (full / window) & 2,042 / 1,690\\
+Records with abstracts (full / window) & 2,018 / 1,694\\
+\hline
+\end{tabular}
+\end{table}
+
+The h-index is the largest $h$ for which at least $h$ records have $h$
+citations; the i10-index counts records with at least ten citations. Citation
+counts are highly skewed and contain field-mapping anomalies, so they are not
+used as a proxy for study quality. No current record-level screening file is
+available, and title/abstract exclusions and final included studies are not
+yet reported.
+
+\begin{table}[!t]
+\caption{Year distribution in the current 2016--2025 evidence window}
+\label{tab:year-distribution}
+\centering
+\footnotesize
+\begin{tabular}{rrrrrrrrrrr}
+\hline
+Year & 16 & 17 & 18 & 19 & 20 & 21 & 22 & 23 & 24 & 25\\
+\hline
+Records & 58 & 63 & 127 & 154 & 195 & 200 & 229 & 246 & 288 & 328\\
+\hline
+\end{tabular}
+\end{table}
+
+Annual production rises from 58 records in 2016 to 328 in 2025. This
+describes the current merged search corpus and may reflect database coverage
+and indexing as well as research activity. It is not a field-wide growth
+estimate until screening and source coverage are assessed.
+
+\subsection{Bibliometrix keyword analysis}
+The normalized author-keyword field is available for 461 records in the
+evidence window. Its leading terms are reinforcement learning (70), deep
+learning (64), machine learning (60), artificial intelligence (59), chess
+(54), and neural networks (45). The strongest co-occurrence links connect
+machine learning with artificial intelligence (16), reinforcement learning
+with artificial intelligence (13), and machine learning with chess (13).
+These patterns describe the keyword-bearing subset only. The quality audit
+also shows that analytical coverage varies substantially by field:
+
+\begin{table}[!t]
+\caption{Completeness of selected metadata in the 2016--2025 subset}
+\label{tab:metadata-quality}
+\centering
+\footnotesize
+\begin{tabular}{lrr}
+\hline
+Field & Records & Completeness\\
+\hline
+Abstract & 1,694 & 89.7\%\\
+DOI & 1,690 & 89.5\%\\
+Author keywords & 461 & 24.4\%\\
+Affiliations & 921 & 48.8\%\\
+Cited references & 1,142 & 60.5\%\\
+Combined keywords & 1,804 & 95.6\%\\
+\hline
+\end{tabular}
+\end{table}
+
+Consequently, keyword maps represent only 461 records, while institutional
+and co-citation analyses also cover subsets of the corpus. The thematic
+evolution analysis finds 53 keyword-bearing records in 2016--2018, 120 in
+2019--2021, and 288 in 2022--2025. Its themes move from neural networks and
+machine learning toward chess, reinforcement learning, and MCTS, with
+reinforcement learning and deep learning remaining prominent in the latest
+period. These links help identify reading leads, but do not establish topic
+causality or paper eligibility. In addition, eight records have a citation
+count equal to their publication year, a warning that citation values need
+record-level checking before they are used for ranking. Close-reading
+candidates should therefore be selected for direct relevance and methods,
+not metadata completeness or citation prominence alone.
+
+To improve keyword coverage without mislabeling the data, the analysis copy
+also contains \texttt{KW\_COMBINED} and \texttt{KW\_PROVENANCE}. The combined
+field draws on author keywords (\texttt{DE}), database keywords
+(\texttt{ID}), OpenAlex's \texttt{Keyword}, and only otherwise-unrepresented
+terms from \texttt{KW\_Merged}. The provenance field tags each term with its
+originating column; OpenAlex's \texttt{Keyword IDs} are excluded because they
+are identifiers, not keyword text. The combined field is present in 1,804
+records (95.6\%), but mixes author-supplied and indexed keywords. It is
+therefore a broader exploratory field, not a replacement for the
+author-keyword-only results above.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  node distance=8mm and 12mm,
+  box/.style={draw, rounded corners, align=center, minimum width=31mm,
+    minimum height=9mm, font=\small},
+  arrow/.style={-{Latex[length=2mm]}, thick}
+]
+\node[box, fill=blue!8] (search) {Search strategy\\alpha-beta, MCTS, hybrid};
+\node[box, fill=green!8, right=of search] (evaluation) {Evaluation source\\handcrafted, neural, NNUE};
+\node[box, fill=orange!12, right=of evaluation] (training) {Training signal\\rules, labels, self-play};
+\node[box, fill=gray!12, below=of evaluation] (outcomes) {Reported outcomes\\Elo, error, speed, cost};
+\draw[arrow] (search) -- (evaluation);
+\draw[arrow] (evaluation) -- (training);
+\draw[arrow] (search) -- (outcomes);
+\draw[arrow] (evaluation) -- (outcomes);
+\draw[arrow] (training) -- (outcomes);
+\end{tikzpicture}
+\caption{Initial concept map for organizing the literature. The categories will be refined during screening.}
+\label{fig:concept-map}
+\end{figure*}
+
+\section{Research Objectives and Expected Highlights}
+The first objective is to produce an auditable map of the literature rather than a list of famous engines. The second is to classify systems according to two axes: search strategy and source of position evaluation. The third is to compare trade-offs between playing strength, inference efficiency, data requirements, and interpretability. The fourth is to identify research gaps relevant to chess AI running on accessible hardware.
+
+Several prospective highlights are expected. Learned evaluation does not eliminate the importance of search engineering; it changes the information available at the search frontier. The same neural architecture may behave differently depending on whether it predicts a scalar evaluation, a game outcome, or a policy distribution. Efficient inference is central for classical search because an evaluator may be called millions of times. Finally, evaluation protocols must be reported carefully because Elo, centipawn error, nodes per second, and self-play win rate measure different properties.
+
+\section{Initial Literature Structure and Idea Development}
+The initial corpus will be organized into five groups. Foundational search papers will provide terminology for minimax, alpha-beta pruning, and selective search. Classical-engine papers will describe handcrafted evaluation and search enhancements. AlphaZero and related work will represent policy-value learning with MCTS. NNUE literature will represent efficiently updatable neural evaluation inside classical engines. Supervised neural-evaluation papers will be examined as a practical middle ground between teacher-labelled data and classical search.
+
+This organization also allows the bachelor thesis to be discussed appropriately. The thesis implementation belongs to the supervised neural-evaluation and alpha-beta category. It can motivate questions about board encoding, residual networks, attention mechanisms, and evaluation caching, but its own match results should not be used to make claims about the wider field unless they are reported separately with a clearly defined protocol.
+
+\section{Idea Development and Discussion}
+The idea was developed using clustering (webbing) around two questions: how an
+engine searches and how an engine evaluates a position. Useful questions for that discussion are:
+\begin{enumerate}
+	\item Is the difference between alpha-beta and MCTS clear to a reader who knows machine learning but not chess programming?
+	\item Should the review focus on scalar position evaluation, or also include human-like move prediction systems such as Maia?
+	\item Which comparison is most useful: playing strength, computational efficiency, interpretability, or training cost?
+	\item Which papers should be treated as foundational background rather than evidence for the 2016--2025 review window?
+\end{enumerate}
+
+The concept map in Fig.~\ref{fig:concept-map} is intended as a first visual draft rather than a final taxonomy. Screening and discussion may merge, split, or remove categories. In particular, NNUE may be treated either as a separate evaluation family or as a specialized form of learned evaluation inside classical search.
+
+\section{Expected Value and Next Steps}
+This paper proposes a literature review of the transition from alpha-beta search with handcrafted evaluation to modern chess engines with learned evaluators. The current merged search corpus contains 2,310 candidate records, with 1,888 in the main evidence window; eligibility and quality screening remain to be completed. The subject is sufficiently focused for a semester project while remaining broad enough to include classical search, AlphaZero-style systems, NNUE, and supervised neural evaluation.
+
+The planned datasets, explicit screening rules, keyword matrix, and extraction categories are intended to make the review reproducible. The next steps are to verify publication type, complete title and abstract screening, retrieve the most relevant full texts, and fill the extraction table. The final result should explain not only which systems are strong, but also why their design choices lead to different trade-offs in accuracy, speed, data requirements, and interpretability. Until screening is complete, the reported counts remain exploratory metrics.
+
+\begin{thebibliography}{00}
+\bibitem{shannon1950} C. E. Shannon, ``Programming a computer for playing chess,'' \emph{Philosophical Magazine}, vol. 41, no. 314, pp. 256--275, 1950.
+\bibitem{knuth1975} D. E. Knuth and R. W. Moore, ``An analysis of alpha-beta pruning,'' \emph{Artificial Intelligence}, vol. 6, no. 4, pp. 293--326, 1975.
+\bibitem{silver2016} D. Silver \emph{et al.}, ``Mastering the game of Go with deep neural networks and tree search,'' \emph{Nature}, vol. 529, pp. 484--489, 2016.
+\bibitem{wu2016} D. J. Wu, ``DeepChess: End-to-end deep neural network for automatic evaluation of chess positions,'' in \emph{Proc. IEEE ICMLA}, 2016.
+\bibitem{he2016} K. He \emph{et al.}, ``Deep residual learning for image recognition,'' in \emph{Proc. IEEE CVPR}, 2016, pp. 770--778.
+\bibitem{hu2018} J. Hu, L. Shen, and G. Sun, ``Squeeze-and-excitation networks,'' in \emph{Proc. IEEE CVPR}, 2018, pp. 7132--7141.
+\bibitem{nasu2018} Y. Nasu, ``Efficiently updatable neural-network-based evaluation functions for computer shogi,'' in \emph{Proc. Game Programming Workshop}, 2018.
+\bibitem{loshchilov2019} I. Loshchilov and F. Hutter, ``Decoupled weight decay regularization,'' in \emph{Proc. ICLR}, 2019.
+\bibitem{page2021} M. J. Page \emph{et al.}, ``The PRISMA 2020 statement: An updated guideline for reporting systematic reviews,'' \emph{BMJ}, vol. 372, Art. no. n71, 2021.
+\end{thebibliography}
+
+\end{document}

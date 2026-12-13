@@ -1,0 +1,91 @@
+---
+title: "Results"
+---
+
+## Annual production
+
+The number of records in the candidate corpus increases across the selected
+window. This trend can reflect research activity as well as differences in
+database coverage and indexing; it should not be generalized to the whole
+field before relevance screening.
+
+![Annual production in the 2016--2025 analysis window.](../outputs/figures/annual_production.png)
+
+```{r}
+#| echo: false
+#| warning: false
+annual <- read.csv("outputs/tables/annual_production.csv")
+knitr::kable(annual, caption = "Records by publication year")
+```
+
+## Metadata coverage
+
+Author keywords are much less complete than abstracts or DOI metadata.
+Consequently, keyword networks represent the records that provide usable
+terms, rather than all records in the window.
+
+![Completeness of selected metadata fields.](../outputs/figures/metadata_completeness.png)
+
+```{r}
+#| echo: false
+#| warning: false
+metadata <- read.csv("outputs/tables/metadata_completeness.csv")
+metadata$Completeness <- sprintf("%.1f%%", 100 * metadata$Completeness)
+knitr::kable(metadata, caption = "Field coverage in the analysis window")
+```
+
+## Keyword structures
+
+The author-keyword network uses records with `DE` (461 records). The
+combined-keyword frequency chart is broader, using `DE`, `ID`, OpenAlex
+`Keyword`, and otherwise-unrepresented terms from `KW_Merged`; it is not an
+author-keyword-only analysis.
+
+![Author-keyword co-occurrence network.](../outputs/figures/keyword_network.png)
+
+![Top combined keyword terms across available keyword fields.](../outputs/figures/combined_keyword_frequency.png)
+
+```{r}
+#| echo: false
+#| warning: false
+keywords <- read.csv("outputs/tables/combined_keyword_frequency.csv")
+knitr::kable(
+  head(keywords, 20),
+  caption = "Most frequent normalized combined keywords"
+)
+```
+
+## Thematic and synthesis views
+
+Thematic mapping and evolution below were built from author keywords, not
+the combined field, to preserve a consistent interpretation of those plots.
+Three-field synthesis likewise uses the author-keyword field. The co-citation
+view is limited by incomplete cited-reference coverage.
+
+![Thematic map from normalized author keywords.](../outputs/figures/thematic_map.png)
+
+![Thematic evolution based on author keywords.](../outputs/figures/thematic_evolution.png)
+
+![Three-field synthesis: year, author, and author keyword.](../outputs/figures/three_fields.png)
+
+## Source-specific keyword coverage
+
+The table makes the original schema mismatch visible: OpenAlex and
+ScienceDirect keyword values were not necessarily stored in the same field
+as IEEE and Web of Science author keywords.
+
+```{r}
+#| echo: false
+#| warning: false
+coverage <- read.csv("outputs/tables/keyword_coverage_by_source.csv")
+knitr::kable(coverage, caption = "Keyword-field coverage by source")
+```
+
+## Interpretation limits
+
+- The corpus is a candidate pool, not a screened set of eligible studies.
+- Keyword, affiliation, and cited-reference analyses use incomplete subsets.
+- Citation-field anomalies have been detected; citation counts are not used
+  as a stand-alone quality or relevance measure.
+- The source-specific exports total 2,570 rows and the merged object has
+  2,310. Duplicate removal has not been independently audited.
