@@ -25,6 +25,21 @@ Chess engines have developed from systems based on handcrafted evaluation functi
 chess engines, alpha-beta search, neural evaluation, AlphaZero, NNUE, systematic literature review
 \end{IEEEkeywords}
 
+\section*{Highlights}
+\noindent\textbullet\ The merged search contains 2,310 candidate records; 1,888 are from 2016--2025.\par
+\noindent\textbullet\ Annual records in the corpus rise from 58 in 2016 to 328 in 2025.\par
+\noindent\textbullet\ Combined keywords cover 95.6\% of the window, versus 24.4\% for author keywords.\par
+\noindent\textbullet\ The planned review compares search, evaluation, training, and reported outcomes.\par
+
+\begin{figure*}[!t]
+\centering
+\IfFileExists{graphical_abstract.tikz}
+  {\input{graphical_abstract.tikz}}
+  {\input{reports/graphical_abstract.tikz}}
+\caption{Graphical abstract of the preliminary bibliometric mapping and the planned systematic-review stage.}
+\label{fig:graphical-abstract}
+\end{figure*}
+
 \section{Introduction}
 Chess is a longstanding test problem for artificial intelligence because its rules are compact while its game tree is extremely large. A chess-playing program cannot normally examine every continuation until the end of the game. It must select promising moves, search selectively, and estimate the value of positions that cannot be explored further. This has made chess engines an important meeting point between symbolic search, domain-specific heuristics, and machine learning.
 
@@ -247,10 +262,10 @@ author-keyword-only results above.
 \label{fig:concept-map}
 \end{figure*}
 
-\section{Research Objectives and Expected Highlights}
+\section{Research Objectives and Synthesis Framework}
 The first objective is to produce an auditable map of the literature rather than a list of famous engines. The second is to classify systems according to two axes: search strategy and source of position evaluation. The third is to compare trade-offs between playing strength, inference efficiency, data requirements, and interpretability. The fourth is to identify research gaps relevant to chess AI running on accessible hardware.
 
-Several prospective highlights are expected. Learned evaluation does not eliminate the importance of search engineering; it changes the information available at the search frontier. The same neural architecture may behave differently depending on whether it predicts a scalar evaluation, a game outcome, or a policy distribution. Efficient inference is central for classical search because an evaluator may be called millions of times. Finally, evaluation protocols must be reported carefully because Elo, centipawn error, nodes per second, and self-play win rate measure different properties.
+The following are planned synthesis questions, not findings from a completed systematic review. The extraction will examine how learned evaluation interacts with search engineering; whether reported systems predict scalar evaluations, game outcomes, or policy distributions; how inference cost affects use within classical search; and how evaluation protocols differ across Elo, centipawn error, nodes per second, and self-play outcomes.
 
 \section{Initial Literature Structure and Idea Development}
 The initial corpus will be organized into five groups. Foundational search papers will provide terminology for minimax, alpha-beta pruning, and selective search. Classical-engine papers will describe handcrafted evaluation and search enhancements. AlphaZero and related work will represent policy-value learning with MCTS. NNUE literature will represent efficiently updatable neural evaluation inside classical engines. Supervised neural-evaluation papers will be examined as a practical middle ground between teacher-labelled data and classical search.

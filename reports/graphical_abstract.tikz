@@ -1,0 +1,151 @@
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\sffamily,
+  >=Latex,
+  panel/.style={
+    rounded corners=3mm,
+    draw=#1!55,
+    line width=0.7pt,
+    fill=#1!5,
+    minimum width=5.15cm,
+    minimum height=5.0cm,
+    align=left,
+    inner sep=4mm
+  },
+  step/.style={
+    circle,
+    fill=#1,
+    text=white,
+    font=\bfseries\large,
+    minimum size=9mm,
+    inner sep=0pt
+  },
+  title/.style={
+    font=\bfseries\sffamily\footnotesize,
+    text=#1,
+    anchor=west
+  },
+  metric/.style={
+    rounded corners=1.5mm,
+    fill=#1!11,
+    draw=#1!28,
+    minimum width=2.15cm,
+    minimum height=1.4cm,
+    align=center,
+    inner sep=1mm
+  },
+  smalltext/.style={font=\sffamily\scriptsize, text=black!68, align=left},
+  flow/.style={-{Latex[length=3mm,width=2mm]}, line width=1.2pt, draw=black!48}
+]
+
+% Header
+\node[anchor=west] (main-title) at (-7.75,3.82)
+  {\bfseries\fontsize{16}{18}\selectfont
+  From search coverage to eligible evidence};
+\node[anchor=west, text=black!62, font=\small] at (-7.75,3.35)
+  {A transparent workflow for studying learned evaluation in chess engines};
+
+% Stage 1
+\node[panel=blue, anchor=north west] (scope) at (-7.75,2.65) {};
+\node[step=blue] at (-7.05,2.05) {1};
+\node[title=blue] at (-6.42,2.05) {SEARCH \& SOURCES};
+\node[smalltext, text width=4.35cm, align=center] at (-5.32,1.28) {
+  Four bibliographic sources
+};
+\node[draw=blue!25, fill=blue!3, rounded corners=1mm,
+      minimum width=1.9cm, minimum height=.42cm,
+      align=center, font=\sffamily\scriptsize] at (-6.30,.78) {ScienceDirect};
+\node[draw=blue!25, fill=blue!3, rounded corners=1mm,
+      minimum width=1.9cm, minimum height=.42cm,
+      align=center, font=\sffamily\scriptsize] at (-4.34,.78) {Web of Science};
+\node[draw=blue!25, fill=blue!3, rounded corners=1mm,
+      minimum width=1.9cm, minimum height=.42cm,
+      align=center, font=\sffamily\scriptsize] at (-6.30,.24) {IEEE Xplore};
+\node[draw=blue!25, fill=blue!3, rounded corners=1mm,
+      minimum width=1.9cm, minimum height=.42cm,
+      align=center, font=\sffamily\scriptsize] at (-4.34,.24) {OpenAlex};
+\draw[blue!28,line width=.8pt] (-7.25,-.12) -- (-3.02,-.12);
+\node[metric=blue] at (-6.12,-.92) {
+  {\bfseries\fontsize{15}{16}\selectfont 2,310}\\[-.5mm]
+  {\scriptsize candidate records}
+};
+\node[metric=blue] at (-3.85,-.92) {
+  {\bfseries\fontsize{15}{16}\selectfont 1,888}\\[-.5mm]
+  {\scriptsize in 2016--2025}
+};
+\node[smalltext, text width=4.25cm, align=center] at (-5.32,-2.02) {
+  English and Computer Science filters\\
+  Protected, source-specific exports
+};
+
+% Stage 2
+\node[panel=teal, anchor=north west] (audit) at (-2.58,2.65) {};
+\node[step=teal] at (-1.88,2.05) {2};
+\node[title=teal] at (-1.25,2.05) {METADATA SNAPSHOT};
+\node[metric=teal] at (-1.15,.88) {
+  {\bfseries\fontsize{15}{16}\selectfont 24.4\%}\\[-.5mm]
+  {\scriptsize author keywords}
+};
+\node[metric=teal] at (1.15,.88) {
+  {\bfseries\fontsize{15}{16}\selectfont 95.6\%}\\[-.5mm]
+  {\scriptsize combined keywords}
+};
+\draw[black!25,line width=.35pt] (-2.00,-.68) -- (1.20,-.68);
+\fill[teal!30,rounded corners=.4mm] (-1.98,-.68) rectangle (-1.62,-.50);
+\fill[teal!40,rounded corners=.4mm] (-1.28,-.68) rectangle (-.92,-.40);
+\fill[teal!50,rounded corners=.4mm] (-.58,-.68) rectangle (-.22,-.30);
+\fill[teal!65,rounded corners=.4mm] (.12,-.68) rectangle (.48,-.20);
+\fill[teal,rounded corners=.4mm] (.82,-.68) rectangle (1.18,-.05);
+\node[font=\sffamily\scriptsize, align=center] at (-.40,-1.00)
+  {58 records (2016) \(\longrightarrow\) 328 (2025)};
+\node[smalltext, text width=4.25cm, align=center] at (-.40,-1.85)
+  {Metadata coverage varies; combined terms mix sources.};
+
+% Stage 3
+\node[panel=orange, anchor=north west] (review) at (2.58,2.65) {};
+\node[step=orange] at (3.28,2.05) {3};
+\node[title=orange] at (3.91,2.05) {SYSTEMATIC REVIEW};
+
+% Funnel-like screening stages
+\node[draw=orange!35, fill=orange!8, rounded corners=1.5mm,
+      minimum width=4.2cm, minimum height=.75cm,
+      align=center, font=\scriptsize\bfseries] at (5.12,1.12)
+  {Candidate corpus};
+\node[draw=orange!35, fill=orange!12, rounded corners=1.5mm,
+      minimum width=3.55cm, minimum height=.75cm,
+      align=center, font=\scriptsize\bfseries] at (5.12,.27)
+  {Title and abstract screening};
+\node[draw=orange!35, fill=orange!18, rounded corners=1.5mm,
+      minimum width=2.95cm, minimum height=.75cm,
+      align=center, font=\scriptsize\bfseries] at (5.12,-.58)
+  {Full-text appraisal};
+\node[draw=orange!55, fill=orange!25, rounded corners=1.5mm,
+      minimum width=2.25cm, minimum height=.75cm,
+      align=center, font=\scriptsize\bfseries] at (5.12,-1.43)
+  {Up to 50 studies};
+\draw[orange!55,line width=.8pt,-{Latex[length=2mm]}]
+  (5.12,.74) -- (5.12,.64);
+\draw[orange!55,line width=.8pt,-{Latex[length=2mm]}]
+  (5.12,-.11) -- (5.12,-.21);
+\draw[orange!55,line width=.8pt,-{Latex[length=2mm]}]
+  (5.12,-.96) -- (5.12,-1.06);
+
+% Main process arrows
+\draw[flow] (-2.73,0.15) -- (-2.38,0.15);
+\draw[flow] (2.43,0.15) -- (2.78,0.15);
+
+% Bottom synthesis ribbon
+\node[rounded corners=2mm, fill=black!82, text=white,
+      minimum width=15.5cm, minimum height=.9cm,
+      anchor=north, align=center, font=\small]
+  at (-0.10,-2.55) {
+  \textbf{SYNTHESIS}\quad
+  Search method \(\rightarrow\) Evaluator \(\rightarrow\) Training \(\rightarrow\)
+  Strength, accuracy, speed and reproducibility
+};
+\node[text=black!55, font=\scriptsize, anchor=north]
+  at (-0.10,-3.62) {
+  Candidate-corpus metrics are not included-study counts or measures of study quality.
+  \quad\textit{Graphical abstract --- Petru\c{t} Cristian C\u{a}t\u{a}lin}
+};
+\end{tikzpicture}
